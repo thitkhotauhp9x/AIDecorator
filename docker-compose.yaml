@@ -1,0 +1,12 @@
+services:
+  app:
+    build: .
+    volumes:
+      - $PWD:$PWD
+    working_dir: $PWD
+    command: python
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
