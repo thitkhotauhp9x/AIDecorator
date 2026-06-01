@@ -7,11 +7,15 @@ import sys
 
 # 1. Khởi tạo mô hình spaCy và Benepar (chỉ chạy 1 lần)
 def load_parser():
-    print("Đang tải mô hình ngôn ngữ và parser (quá trình này có thể mất một chút thời gian)...")
-    nlp = spacy.load('en_core_web_md')  # Dùng mô hình trung bình để cân bằng chính xác/tốc độ
+    print(
+        "Đang tải mô hình ngôn ngữ và parser (quá trình này có thể mất một chút thời gian)..."
+    )
+    nlp = spacy.load(
+        "en_core_web_md"
+    )  # Dùng mô hình trung bình để cân bằng chính xác/tốc độ
     # Thêm 'benepar' vào pipeline của spaCy
-    benepar.download('benepar_en3')
-    nlp.add_pipe('benepar', config={'model': 'benepar_en3'})
+    benepar.download("benepar_en3")
+    nlp.add_pipe("benepar", config={"model": "benepar_en3"})
     return nlp
 
 
@@ -72,14 +76,17 @@ def export_tree_to_html(parse_string, output_filename="xbar_tree.html"):
 
 # 4. Chạy chương trình chính
 if __name__ == "__main__":
-
     # Nhập câu từ người dùng hoặc dùng câu mặc định
     if len(sys.argv) > 1:
         sentence_to_analyze = " ".join(sys.argv[1:])
     else:
         # Câu mặc định được trích xuất từ nội dung bạn đang xem
-        sentence_to_analyze = "I would be grateful if you would send me further details."
-        print(f"[-] Không tìm thấy tham số đầu vào. Sử dụng câu mặc định: '{sentence_to_analyze}'")
+        sentence_to_analyze = (
+            "I would be grateful if you would send me further details."
+        )
+        print(
+            f"[-] Không tìm thấy tham số đầu vào. Sử dụng câu mặc định: '{sentence_to_analyze}'"
+        )
 
     parser = load_parser()
 

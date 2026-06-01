@@ -3,6 +3,7 @@ from pathlib import Path
 import spacy
 from spacy import displacy
 
+
 def test_1():
     # Tải mô hình ngôn ngữ
     nlp = spacy.load("en_core_web_sm")
@@ -16,9 +17,12 @@ def test_1():
     output_path = Path("syntax_tree.html")
     output_path.write_text(html, encoding="utf-8")
 
-    print("Đã xuất file thành công! Bạn hãy mở file 'syntax_tree.html' trong thư mục dự án để xem cây.")
+    print(
+        "Đã xuất file thành công! Bạn hãy mở file 'syntax_tree.html' trong thư mục dự án để xem cây."
+    )
     # Trực quan hóa cây cú pháp (Mở local server tại http://localhost:5000)
     # displacy.serve(doc, style="dep", auto_select_port=True)
+
 
 def test_2():
     from nltk.tree import Tree

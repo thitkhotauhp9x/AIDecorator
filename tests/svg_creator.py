@@ -25,9 +25,12 @@ Chữ phaỉ được căn giữa ở trong rectangle.
 
 def main():
     output_parsers = BlockCodeOutputParser(lang="svg")
-    result = SvgCreator().create(prompt="""
+    result = SvgCreator().create(
+        prompt="""
 The + adj + S + V, the + adj + S + V
-""", output_parser=output_parsers)
+""",
+        output_parser=output_parsers,
+    )
     svg = output_parsers.invoke(result)
     Path("output.svg").write_text(svg.strip())
 

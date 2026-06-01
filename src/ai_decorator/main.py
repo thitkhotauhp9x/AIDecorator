@@ -1,43 +1,39 @@
-import copy
-import functools
-import os
-import textwrap
-from typing import Callable, Iterable
+from typing import Annotated
 
-from langchain_core.language_models import BaseChatModel
-from langchain_core.messages import AnyMessage, AIMessage, HumanMessage, BaseMessage
-from langchain_openai import ChatOpenAI
+from fastapi import FastAPI
+from fastapi.params import Form
+from pydantic import BaseModel, SecretStr
+from starlette.responses import Response
 
-from dotenv import load_dotenv
+from .translate import translate as tr
+from .create_instruction import create_instruction as ci
+from .create_rule import create_rule as cr
 
-
-def run[**P](chat_model: BaseChatModel):
-    def decorator(func: Callable[P, Iterable[AnyMessage]]):
-        @functools.wraps(func)
-        def wrapper(*args: P.args, **kwargs: P.kwargs) -> AIMessage:
-            messages = func(*args, **kwargs)
-            formatted_messages: list[AnyMessage] = []
-            for message in messages:
-                if isinstance(message, BaseMessage):
-                    copied_message = copy.deepcopy(message)
-                    content = copied_message.content
-                    if isinstance(content, str):
-                        content = textwrap.dedent(content.strip())
-                    copied_message.content = content
-                    formatted_messages.append(copied_message)
-                elif isinstance(message, str):
-                    formatted_messages.append(HumanMessage(message))
-            return chat_model.invoke(formatted_messages)
-
-        return wrapper
-
-    return decorator
-
-# Load variables from .env into the environment
-load_dotenv()
-
-# Access them like any other environment variable
-api_key = os.getenv("OPENAI_API_KEY")
+app = FastAPI()
 
 
-r = run(chat_model=ChatOpenAI(model="gpt-4o-mini", api_key=api_key))
+class AppSetting(BaseModel):
+    api_key: SecretStr
+
+
+@app.post("/settings")
+async def settings(app_settings: Annotated[AppSetting, Form(...)]):
+    pass
+
+
+@app.post("/translate")
+async def translate(content: str):
+    response = tr(content)
+    return Response(content=response, media_type="text/markdown")
+
+
+@app.post("/create/instructions")
+async def create_instruction(content: str):
+    response = ci(content)
+    return Response(content=response, media_type="text/markdown")
+
+
+@app.post("/create/rules")
+async def create_rule(content: str):
+    response = cr(content)
+    return Response(content=response, media_type="text/markdown")
